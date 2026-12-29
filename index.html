@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Singfani — Gulbaxor Abdusalomova</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..700&family=Gaegu:wght@400;700&family=Inter:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F5EEE2;--paper2:#EDE3D2;--ink:#1E1812;--soft:#6B5E50;--gold:#C8923F;--gold2:#F2D9A6;--terra:#B4553B;--sage:#6F7F55;--line:#D9CCB6;--night:#120F0C;
+--serif:'Fraunces',Georgia,serif;--hand:'Gaegu','Comic Sans MS',cursive;--sans:'Inter',system-ui,sans-serif;--han:'Noto Serif SC','Songti SC',serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body.lock{overflow:hidden}
+img{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.09;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ---------- loader ---------- */
+#loader{position:fixed;inset:0;z-index:100;background:#0b0906;color:#F7EBD3;display:grid;place-items:center;overflow:hidden;transition:clip-path 1.1s cubic-bezier(.77,0,.18,1)}
+#loader.out{clip-path:inset(0 0 100% 0)}
+#loader .lbg{position:absolute;inset:-4%;background:url(img/bg_sky.jpg) center/cover;opacity:0;transform:scale(1.12);transition:opacity 2s,transform 9s ease-out}
+#loader.go .lbg{opacity:.55;transform:scale(1)}
+#loader .lin{position:relative;text-align:center;padding:24px}
+.frame{width:min(420px,78vw);aspect-ratio:4/3;position:relative;margin:0 auto 26px}
+.frame svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.frame rect{fill:none;stroke:#F2D9A6;stroke-width:2;stroke-dasharray:1400;stroke-dashoffset:1400;transition:stroke-dashoffset 2.2s ease}
+#loader.go .frame rect{stroke-dashoffset:0}
+.frame .hz{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:4%;font:700 clamp(56px,13vw,108px)/1 var(--han)}
+.frame .hz span{opacity:0;filter:blur(14px);transform:translateY(10px);transition:opacity 1s,filter 1.2s,transform 1s}
+#loader.go .hz span{opacity:1;filter:blur(0);transform:none}
+.frame .hz span:nth-child(2){transition-delay:.5s}.frame .hz span:nth-child(3){transition-delay:1s}
+.frame .cap{position:absolute;left:0;right:0;bottom:-2px;transform:translateY(100%);font:italic 300 18px var(--serif);opacity:.8;padding-top:8px}
+.lmeta{font:600 12px var(--sans);letter-spacing:.28em;text-transform:uppercase;opacity:.75;margin-top:30px}
+.lbar{width:min(300px,70vw);height:2px;background:rgba(242,217,166,.2);margin:12px auto 0;position:relative}
+.lbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--gold2);transition:width .3s}
+.lbar b{position:absolute;top:-9px;width:20px;height:20px;transform:translateX(-50%) rotate(-35deg);left:0;transition:left .3s}
+#begin{margin-top:26px;border:1px solid rgba(242,217,166,.6);background:transparent;color:#F7EBD3;border-radius:999px;padding:14px 30px;font:italic 400 20px var(--serif);opacity:0;pointer-events:none;transition:opacity .6s,background .3s}
+#begin.show{opacity:1;pointer-events:auto}
+#begin:hover{background:rgba(242,217,166,.14)}
+
+/* ---------- HUD ---------- */
+.prog{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--terra));width:0;z-index:60}
+.hud{position:fixed;top:14px;left:14px;right:14px;z-index:50;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.hud>*{pointer-events:auto}
+.tag{display:flex;align-items:center;gap:10px;background:rgba(30,24,18,.72);backdrop-filter:blur(10px);color:#F7EBD3;border-radius:999px;padding:8px 16px 8px 10px;font-size:13px;text-decoration:none}
+.tag b{font:italic 600 17px var(--serif)}
+.tag .sep{opacity:.4}
+.tag #chl{opacity:.85}
+@media(max-width:560px){.tag .sep,.tag #chl{display:none}}
+#menuBtn{border:0;background:rgba(30,24,18,.72);backdrop-filter:blur(10px);color:#F7EBD3;border-radius:999px;padding:10px 18px;font-weight:600;font-size:13px;min-height:44px}
+#menu{position:fixed;inset:0;z-index:70;background:rgba(18,15,12,.94);color:#F7EBD3;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .4s}
+#menu.open{opacity:1;pointer-events:auto}
+#menu ol{list-style:none;margin:0;padding:0 20px;width:min(720px,100%);counter-reset:c}
+#menu li a{display:grid;grid-template-columns:80px 1fr;gap:18px;align-items:center;padding:12px 0;border-bottom:1px solid rgba(242,217,166,.15);text-decoration:none;transition:padding .3s}
+#menu li a:hover{padding-left:10px}
+#menu li img{width:80px;aspect-ratio:16/9;object-fit:cover;border-radius:6px}
+#menu li small{display:block;font-size:12px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+#menu li b{font:italic 400 clamp(22px,3.4vw,32px)/1.1 var(--serif)}
+#menuX{position:absolute;top:18px;right:18px;border:1px solid rgba(242,217,166,.4);background:none;color:#F7EBD3;border-radius:999px;padding:10px 18px;min-height:44px}
+
+/* ---------- covers ---------- */
+.cover,.chap{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;color:#FBF3E4;display:flex;align-items:center}
+.bgimg{position:absolute;inset:-8% 0;background:var(--bg) center/cover;will-change:transform}
+.cover::after,.chap::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,10,6,.78) 0%,rgba(14,10,6,.35) 48%,rgba(14,10,6,0) 75%),linear-gradient(0deg,rgba(14,10,6,.55),transparent 40%)}
+.cin{position:relative;z-index:2;padding:0 clamp(22px,7vw,110px);max-width:760px}
+.chap small{font:600 12px var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--gold2)}
+.chap h2{font:italic 300 clamp(64px,12vw,150px)/.92 var(--serif);margin:10px 0 14px;letter-spacing:-.02em}
+.chap h2 .l{display:inline-block;opacity:0;transform:translateY(40%) rotate(4deg);transition:opacity .7s,transform .9s cubic-bezier(.2,.7,.2,1)}
+.chap.in h2 .l{opacity:1;transform:none}
+.chap p{font:400 clamp(18px,2.2vw,22px)/1.45 var(--serif);max-width:30ch;opacity:0;transition:opacity 1s .6s}
+.chap.in p{opacity:.9}
+.chap .hz{font:700 22px var(--han);color:var(--gold2);margin-left:8px;letter-spacing:0}
+.cover h1{font:italic 300 clamp(76px,15vw,190px)/.86 var(--serif);margin:14px 0 18px;letter-spacing:-.03em}
+.cover .sub{font:400 clamp(18px,2.2vw,22px)/1.45 var(--serif);max-width:34ch;opacity:.92}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.btn{border:0;border-radius:999px;padding:13px 24px;font-weight:600;min-height:48px;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.g{background:var(--gold2);color:var(--ink)}.btn.o{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.4);color:#fff;backdrop-filter:blur(6px)}
+.card{position:absolute;z-index:2;right:clamp(16px,8vw,130px);top:50%;width:min(300px,30vw);transform:translateY(-46%) rotate(5deg);background:#FBF6EC;padding:12px 12px 16px;border-radius:6px;box-shadow:0 40px 70px -30px rgba(0,0,0,.8);color:var(--ink);animation:floaty 7s ease-in-out infinite}
+.card img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:3px;background:#ddd}
+.card b{display:block;font:italic 600 22px var(--serif);margin-top:10px}
+.card span{font:700 19px var(--hand);color:var(--terra)}
+@keyframes floaty{50%{transform:translateY(-49%) rotate(3deg)}}
+@media(max-width:820px){.card{position:relative;right:auto;top:auto;width:200px;transform:rotate(4deg);margin:30px 0 0 22px;animation:none}.cover{flex-direction:column;justify-content:center;align-items:flex-start;padding:90px 0 60px}}
+.hint{position:absolute;z-index:2;bottom:22px;left:50%;transform:translateX(-50%);font:700 18px var(--hand);opacity:.8;animation:bob 2s infinite}
+@keyframes bob{50%{transform:translate(-50%,6px)}}
+
+/* ---------- strips & panels ---------- */
+.strip{max-width:820px;margin:0 auto;padding:80px 18px 110px}
+.gut{height:70px}
+.pn{position:relative;margin:0;border:3px solid var(--ink);background:#fff;box-shadow:8px 8px 0 rgba(30,24,18,.12);opacity:0;transform:translateY(40px);transition:opacity .8s,transform .9s cubic-bezier(.2,.7,.2,1)}
+.pn.in{opacity:1;transform:none}
+.pn>img{width:100%;height:100%;object-fit:cover}
+.pn.tilt-l{transform:translateY(40px) rotate(-1deg)}.pn.tilt-l.in{transform:rotate(-1deg)}
+.pn.tilt-r.in{transform:rotate(1deg)}
+.row{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:14px}
+@media(max-width:560px){.row.m1{grid-template-columns:minmax(0,1fr)}}
+.bb{position:absolute;z-index:3;background:#fff;border:2.5px solid var(--ink);border-radius:26px;padding:10px 18px;font:700 clamp(17px,2.2vw,22px)/1.25 var(--hand);max-width:min(330px,70%);box-shadow:3px 4px 0 rgba(30,24,18,.18);transform:scale(.2);opacity:0;transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .3s}
+.pn.in .bb{transform:none;opacity:1;transition-delay:var(--d,.5s)}
+.bb::after{content:"";position:absolute;width:18px;height:18px;background:#fff;border:2.5px solid var(--ink);border-top:0;border-left:0;bottom:-11px;left:var(--tx,30px);transform:rotate(45deg) skew(8deg,8deg)}
+.bb.up::after{bottom:auto;top:-11px;transform:rotate(225deg)}
+.nar{position:absolute;z-index:3;background:var(--gold2);border:2.5px solid var(--ink);padding:8px 14px;font:italic 500 clamp(15px,1.9vw,18px)/1.35 var(--serif);max-width:min(380px,76%);opacity:0;transform:translateX(-14px);transition:opacity .6s,transform .6s}
+.pn.in .nar{opacity:1;transform:none;transition-delay:var(--d,.2s)}
+.sfx{position:absolute;z-index:3;font:900 italic clamp(30px,6vw,64px)/1 var(--serif);color:var(--gold2);-webkit-text-stroke:2.5px var(--ink);paint-order:stroke fill;transform:rotate(-8deg) scale(2.4);opacity:0;transition:transform .45s cubic-bezier(.3,1.7,.5,1),opacity .2s;letter-spacing:-.01em;text-shadow:4px 4px 0 var(--ink)}
+.pn.in .sfx{transform:rotate(-8deg);opacity:1;transition-delay:var(--d,.8s)}
+.stamp{position:absolute;z-index:3;border:4px solid var(--terra);color:var(--terra);font:800 clamp(16px,2.4vw,24px)/1.05 var(--sans);text-transform:uppercase;letter-spacing:.04em;padding:8px 14px;border-radius:8px;transform:rotate(-12deg) scale(3);opacity:0;background:rgba(255,250,240,.86);transition:transform .35s cubic-bezier(.5,1.8,.6,1),opacity .2s;text-align:center}
+.stamp small{display:block;font-size:.6em;letter-spacing:.12em}
+.pn.in .stamp{transform:rotate(-12deg);opacity:1;transition-delay:var(--d,1s)}
+.lines{background:repeating-conic-gradient(from 0deg at 50% 50%,#fff 0 3deg,#F3E6CC 3deg 6deg)}
+.tone{background-color:#FFF8EA;background-image:radial-gradient(rgba(30,24,18,.16) 1.2px,transparent 1.4px);background-size:9px 9px}
+.txtp{padding:clamp(26px,5vw,48px)}
+.txtp h3{font:italic 500 clamp(28px,4.4vw,44px)/1.05 var(--serif);margin:0 0 10px}
+.txtp p{margin:0 0 10px;color:#3F352B;max-width:60ch}
+.open{display:inline-flex;align-items:center;gap:6px;border:2.5px solid var(--ink);background:var(--gold2);border-radius:999px;padding:9px 18px;font-weight:700;font-size:14px;box-shadow:3px 3px 0 var(--ink);transition:transform .15s,box-shadow .15s;text-decoration:none;min-height:44px}
+.open:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
+.open.abs{position:absolute;z-index:4;right:14px;bottom:14px}
+.lap{background:#2A241E;padding:14px 14px 0;border-radius:14px 14px 0 0}
+.lap img{border-radius:4px}
+.lap+.base{height:16px;background:linear-gradient(#cfc4b2,#a99c86);border-radius:0 0 18px 18px;margin:0 -24px}
+
+/* hanzi flip */
+.hzrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;perspective:900px}
+.flip{border:0;padding:0;background:none;aspect-ratio:3/4;position:relative;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.3,.5,1)}
+.flip.on{transform:rotateY(180deg)}
+.flip>div{position:absolute;inset:0;backface-visibility:hidden;border:3px solid var(--ink);display:grid;place-content:center;text-align:center;padding:10px}
+.flip .f{background:#FFF8EA;font:700 clamp(64px,13vw,120px)/1 var(--han)}
+.flip .f em{display:block;font:700 15px var(--hand);color:var(--soft);font-style:normal;margin-top:10px}
+.flip .b{transform:rotateY(180deg);background:var(--ink);color:#FBF3E4}
+.flip .b i{font:italic 400 clamp(26px,4vw,38px)/1 var(--serif);display:block}
+.flip .b span{font:700 18px var(--hand);color:var(--gold2);margin-top:8px;display:block}
+.flip .b u{font:600 12px var(--sans);text-decoration:none;letter-spacing:.2em;text-transform:uppercase;opacity:.6;margin-top:14px;display:block}
+.morph{font:italic 300 clamp(44px,9vw,96px)/1 var(--serif);text-align:center;padding:40px 10px;min-height:1.4em}
+.morph span{display:inline-block;transition:opacity .35s,transform .35s,filter .35s}
+.morph span.x{opacity:0;transform:translateY(-30%);filter:blur(6px)}
+
+/* profile */
+.prof{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+@media(max-width:640px){.prof{grid-template-columns:minmax(0,1fr)}}
+.prof>img{border-right:3px solid var(--ink);object-fit:cover;object-position:top;height:100%;max-height:560px;width:100%}
+@media(max-width:640px){.prof>img{border-right:0;border-bottom:3px solid var(--ink);max-height:380px}}
+.pc{padding:24px}
+.pc h4{margin:0;font:600 12px var(--sans);letter-spacing:.25em;text-transform:uppercase;color:var(--terra)}
+.pc h3{font:italic 500 32px/1.05 var(--serif);margin:6px 0 4px}
+.pc .al{font:700 20px var(--hand);color:var(--soft)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:16px 0;font-size:14px}
+.kv dt{font-weight:700}.kv dd{margin:0;color:#3F352B}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+@media(max-width:420px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.nums div{border:2px solid var(--ink);padding:8px;background:var(--paper)}
+.nums b{font:800 24px var(--serif);display:block;line-height:1}.nums span{font-size:11.5px;line-height:1.25;display:block;margin-top:4px;color:var(--soft)}
+.skills{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.skills span{font:700 15px var(--hand);border:2px solid var(--ink);border-radius:999px;padding:1px 12px;background:#fff}
+
+/* quest log */
+.qlog{padding:24px}
+.qlog h3{font:italic 500 30px var(--serif);margin:0 0 4px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.tabs button{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;min-height:40px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#FBF3E4}
+.ql{display:grid;gap:8px}
+.ql div{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:12px;align-items:center;border-bottom:1.5px dashed var(--line);padding:8px 0;animation:qin .5s both}
+.ql div:nth-child(2){animation-delay:.06s}.ql div:nth-child(3){animation-delay:.12s}.ql div:nth-child(4){animation-delay:.18s}.ql div:nth-child(5){animation-delay:.24s}.ql div:nth-child(6){animation-delay:.3s}.ql div:nth-child(7){animation-delay:.36s}
+@keyframes qin{from{opacity:0;transform:translateX(-10px)}}
+.ql i{width:24px;height:24px;border:2px solid var(--ink);border-radius:5px;display:grid;place-items:center;font-style:normal;font-weight:900;color:var(--sage);background:#fff}
+.ql em{font:800 15px var(--serif);font-style:normal;background:var(--gold2);border:2px solid var(--ink);padding:2px 8px;min-width:64px;text-align:center}
+.ql b{display:block;font-size:15px;line-height:1.3}.ql span{font-size:13px;color:var(--soft)}
+.certs{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 4px 20px}
+.certs button{flex:0 0 min(240px,70%);scroll-snap-align:start;border:2.5px solid var(--ink);padding:8px 8px 10px;background:#fff;text-align:left;transition:transform .25s;box-shadow:4px 4px 0 rgba(30,24,18,.15)}
+.certs button:nth-child(odd){rotate:-2deg}.certs button:nth-child(even){rotate:2deg}
+.certs button:hover{transform:translateY(-6px) rotate(0)}
+.certs img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top}
+.certs span{display:block;font:700 18px var(--hand);margin-top:6px}
+
+/* products */
+.prods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:600px){.prods{grid-template-columns:minmax(0,1fr)}}
+.pr{border:3px solid var(--ink);background:#fff;text-align:left;padding:0;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s;box-shadow:6px 6px 0 rgba(30,24,18,.14)}
+.pr:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 rgba(30,24,18,.2)}
+.pr .im{aspect-ratio:16/10;border-bottom:3px solid var(--ink);overflow:hidden;background:var(--paper2);display:grid;place-items:center;font:italic 600 54px var(--serif)}
+.pr .im img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.pr:hover .im img{transform:scale(1.05)}
+.pr .bd{padding:14px 16px 16px}
+.pr h4{font:italic 600 24px var(--serif);margin:0}
+.pr p{font-size:14px;color:#4A3F34;margin:4px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}.chips span{font-size:11.5px;font-weight:700;border:1.5px solid var(--ink);border-radius:999px;padding:1px 9px}
+.chips .w{background:var(--gold2)}.chips .a{background:#E5E9DA}
+.arc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.arc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gm{border:3px solid var(--ink);padding:14px 12px;text-decoration:none;color:#fff;display:grid;gap:6px;min-height:150px;align-content:end;transition:transform .2s;box-shadow:4px 4px 0 var(--ink)}
+.gm:hover{transform:translate(-2px,-4px) rotate(-1deg)}
+.gm em{font-style:normal;font:800 12px var(--sans);background:#fff;color:var(--ink);border-radius:999px;padding:2px 9px;justify-self:start}
+.gm b{font:italic 600 19px/1.1 var(--serif)}.gm span{font-size:12.5px;opacity:.9;line-height:1.3}
+
+/* process strip */
+.proc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:stretch}
+@media(max-width:640px){.proc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.proc figure{margin:0;border:3px solid var(--ink);background:#fff;position:relative;opacity:0;transform:translateY(20px) rotate(var(--r,0deg));transition:opacity .5s,transform .6s}
+.in .proc figure{opacity:1;transform:rotate(var(--r,0deg))}
+.proc figure:nth-child(2){transition-delay:.2s}.proc figure:nth-child(3){transition-delay:.4s}.proc figure:nth-child(4){transition-delay:.6s}.proc figure:nth-child(5){transition-delay:.8s}
+.proc img{aspect-ratio:1;object-fit:cover;width:100%}
+.proc figcaption{font:700 16px var(--hand);padding:4px 8px;border-top:2px solid var(--ink)}
+.filt{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.filt button{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;min-height:40px}
+.filt button[aria-pressed=true]{background:var(--ink);color:#FBF3E4}
+.mas{columns:3 220px;column-gap:14px}
+.tile{break-inside:avoid;margin:0 0 14px;width:100%;border:3px solid var(--ink);padding:0;background:#fff;text-align:left;display:block;transition:transform .2s,box-shadow .2s;animation:qin .45s both}
+.tile:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.tile img{width:100%}
+.tile .bd{padding:10px 12px 12px;border-top:3px solid var(--ink)}
+.tile h4{font:italic 600 19px var(--serif);margin:0}.tile p{font-size:13px;color:#4A3F34;margin:2px 0 6px}
+
+/* before/after */
+.ba{position:relative;aspect-ratio:4/5;overflow:hidden;--p:50%}
+.ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ba .after{clip-path:inset(0 0 0 var(--p))}
+.ba .knob{position:absolute;top:0;bottom:0;left:var(--p);width:3px;background:var(--ink);z-index:2;pointer-events:none}
+.ba .knob::after{content:"⇆";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:var(--gold2);border:3px solid var(--ink);display:grid;place-items:center;font-weight:900}
+.ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:3;margin:0}
+.ba .lb{position:absolute;z-index:2;top:12px;font:700 17px var(--hand);background:#fff;border:2px solid var(--ink);padding:0 10px}
+.pol{columns:4 170px;column-gap:14px}
+.pol figure{break-inside:avoid;margin:0 0 16px;background:#fff;padding:7px 7px 10px;box-shadow:0 12px 22px -14px rgba(30,15,10,.6);position:relative;transition:transform .25s}
+.pol figure::before{content:"";position:absolute;top:-9px;left:50%;width:54px;height:18px;transform:translateX(-50%) rotate(-3deg);background:rgba(200,146,63,.45)}
+.pol figure:nth-child(3n){rotate:-2.5deg}.pol figure:nth-child(3n+1){rotate:1.8deg}
+.pol figure:hover{transform:scale(1.05) rotate(0);z-index:2}
+.pol figcaption{font:700 16px var(--hand);margin-top:4px}
+video{width:100%;display:block;background:#000}
+
+/* films */
+.dark{background:var(--night);color:#F4ECDD}
+.dark .strip{padding-top:70px}
+.dark .pn{border-color:#F4ECDD;background:#000;box-shadow:none}
+.dark .txtp p{color:#CFC3AE}
+.phones{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 2px 18px}
+.ph{flex:0 0 190px;scroll-snap-align:start}
+.ph .sc{border:7px solid #2a241e;border-radius:28px;overflow:hidden;aspect-ratio:9/16;background:#000;box-shadow:0 20px 40px -20px #000}
+.ph .sc video{height:100%;object-fit:cover}
+.ph b{display:block;margin-top:8px;font:italic 600 17px var(--serif)}.ph span{font-size:12.5px;opacity:.7}
+.tracks{display:grid;gap:12px}
+.tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;border:2px solid rgba(244,236,221,.4);background:rgba(244,236,221,.06);padding:14px 18px;text-align:left;border-radius:14px;color:#F4ECDD;width:100%}
+.tr.on{border-color:var(--gold2);background:rgba(242,217,166,.12)}
+.tr .pb{width:48px;height:48px;border-radius:50%;background:var(--gold2);color:var(--ink);display:grid;place-items:center;font-size:18px}
+.tr b{font:italic 500 21px var(--serif);display:block}.tr span{font-size:13px;opacity:.75}
+.tr .bar{grid-column:1/-1;height:3px;background:rgba(244,236,221,.15)}.tr .bar i{display:block;height:100%;width:0;background:var(--gold2)}
+.eq{display:flex;gap:3px;align-items:flex-end;height:22px}.eq i{width:4px;background:var(--gold2);height:30%}
+.tr.on.play .eq i{animation:eq .9s infinite ease-in-out}.eq i:nth-child(2){animation-delay:.2s!important}.eq i:nth-child(3){animation-delay:.4s!important}.eq i:nth-child(4){animation-delay:.1s!important}
+@keyframes eq{50%{height:100%}}
+
+/* OST pill */
+#ost{position:fixed;z-index:55;right:16px;bottom:16px;display:flex;align-items:center;gap:10px;background:rgba(30,24,18,.82);backdrop-filter:blur(10px);color:#F7EBD3;border-radius:999px;padding:6px 16px 6px 6px;border:0;font-size:13px;min-height:48px;transition:transform .3s}
+#ost:hover{transform:translateY(-3px)}
+#ost .dsk{width:36px;height:36px;border-radius:50%;background:radial-gradient(circle,#F2D9A6 0 18%,#1E1812 19% 24%,#3a2f25 25% 100%);animation:spin 3s linear infinite;animation-play-state:paused}
+#ost.play .dsk{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+#ost b{font:italic 600 14px var(--serif);display:block}
+#ost span{opacity:.7;font-size:11.5px}
+
+/* epilogue */
+.epi .cin{max-width:820px}
+.tbc{font:italic 300 clamp(54px,10vw,120px)/.95 var(--serif)}
+.note{font:700 clamp(18px,2.2vw,23px)/1.4 var(--hand);background:rgba(251,246,236,.94);color:var(--ink);padding:18px 22px;border:2.5px solid var(--ink);max-width:560px;margin:22px 0;transform:rotate(-1deg);box-shadow:6px 6px 0 rgba(0,0,0,.4)}
+.cl{display:flex;flex-wrap:wrap;gap:10px}
+.like{position:relative}
+.like .n{font-weight:800}
+.heart{position:fixed;pointer-events:none;z-index:95;font-size:22px;animation:hup 1.2s ease-out forwards}
+@keyframes hup{to{transform:translate(var(--x),-160px) scale(1.4);opacity:0}}
+footer{text-align:center;padding:22px;font-size:13px;color:var(--soft)}
+
+/* modal */
+#modal{position:fixed;inset:0;z-index:80;background:rgba(18,15,12,.8);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:5vh 14px}
+#modal.open{display:flex}
+.mb{background:var(--paper);border:3px solid var(--ink);max-width:900px;width:100%;position:relative;box-shadow:12px 12px 0 rgba(0,0,0,.5);animation:pop .35s cubic-bezier(.3,1.4,.5,1)}
+@keyframes pop{from{transform:scale(.92) rotate(-1deg);opacity:0}}
+.mh{padding:24px 26px 6px;border-bottom:3px solid var(--ink);background:var(--gold2)}
+.mh small{font:600 11px var(--sans);letter-spacing:.25em;text-transform:uppercase}
+.mh h3{font:italic 500 clamp(28px,4vw,40px)/1.05 var(--serif);margin:4px 0 12px}
+.mx{padding:20px 26px}
+.mx p{margin:0 0 14px;max-width:68ch}
+.mx dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14px;margin:0}
+.mx dt{font-weight:700}.mx dd{margin:0}
+.mg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 26px 26px}
+.mg.one{grid-template-columns:minmax(0,1fr)}
+@media(max-width:600px){.mg{grid-template-columns:minmax(0,1fr)}}
+.mg figure{margin:0;border:2.5px solid var(--ink);background:#fff}
+.mg figcaption{font:700 16px var(--hand);padding:4px 10px;border-top:2px solid var(--ink)}
+#mclose{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:2.5px solid var(--ink);background:#fff;font-size:20px;z-index:2}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.pn,.proc figure,.chap h2 .l,.chap p{opacity:1!important;transform:none!important}}
+</style>
+</head>
+<body class="lock">
+<div class="grain"></div>
+
+<div id="loader" role="status" aria-live="polite">
+  <div class="lbg"></div>
+  <div class="lin">
+    <div class="frame"><svg viewBox="0 0 400 300" preserveAspectRatio="none"><rect x="2" y="2" width="396" height="296" pathLength="1400"/></svg>
+      <div class="hz"><span>林</span><span>欣</span><span>芳</span></div>
+      <div class="cap">a story by Singfani</div></div>
+    <div class="lmeta" id="lmeta">Developing film · 0%</div>
+    <div class="lbar"><i id="lfill"></i><b id="lpen"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 21l3.5-1 12-12-2.5-2.5-12 12L3 21z" fill="#F2D9A6" stroke="#1E1812" stroke-width="1.2"/><path d="M15 5.5l2.5 2.5 2-2-2.5-2.5z" fill="#B4553B"/></svg></b></div>
+    <button id="begin">Begin the story ▸</button>
+  </div>
+</div>
+
+<div class="prog" id="prog"></div>
+<div class="hud"><a class="tag" href="#c0"><span aria-hidden="true">🌱</span><b>Singfani</b><span class="sep">·</span><span id="chl">Prologue</span></a><button id="menuBtn" aria-expanded="false">Chapters ☰</button></div>
+<nav id="menu" aria-label="Chapters"><button id="menuX">Close ✕</button><ol id="mlist"></ol></nav>
+
+<!-- COVER -->
+<section class="cover" id="c0" data-ch="Prologue" style="--bg:url(img/bg_sky.jpg)">
+  <div class="bgimg"></div>
+  <div class="cin">
+    <small style="font:600 12px var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--gold2)">A portfolio in seven chapters</small>
+    <h1>Singfani</h1>
+    <p class="sub">The story of Gulbaxor Abdusalomova: designer, storyteller, builder and teacher. Scroll to read it like a manhwa.</p>
+    <div class="btns"><a class="btn g" href="#c1">Start reading ▾</a><button class="btn o" data-menu>Jump to a chapter</button></div>
+  </div>
+  <figure class="card"><img src="img/me_manhwa.jpg" alt="Gulbaxor drawn in manhwa style"><b>Gulbaxor</b><span>a.k.a. 林欣芳 · Singfani</span></figure>
+  <div class="hint">scroll ↓</div>
+</section>
+
+<!-- CH1 ROOTS -->
+<section class="chap" id="c1" data-ch="01 · Roots" style="--bg:url(img/bg_polaroid.jpg)"><div class="bgimg"></div>
+  <div class="cin"><small>Chapter 01</small><h2 data-split>Roots<span class="hz">林</span></h2><p>Who is she? A girl from Tashkent who learns by doing.</p></div></section>
+<div class="strip">
+  <figure class="pn" style="aspect-ratio:3/2"><img src="img/me_photo.jpg" alt="Gulbaxor">
+    <div class="nar" style="left:14px;top:14px">Tashkent, 2026. Somewhere between a sketchbook and a laptop…</div>
+    <div class="bb" style="right:18px;bottom:22px;--d:.9s;--tx:70%">Hi! I'm Gulbaxor.</div></figure>
+  <div class="gut"></div>
+  <figure class="pn tone txtp"><div class="nar" style="position:relative;opacity:1;transform:none;display:inline-block;margin-bottom:18px">I also have a Chinese name. Tap each character.</div>
+    <div class="hzrow" id="hz"></div></figure>
+  <div class="gut"></div>
+  <figure class="pn lines"><div class="morph" id="morph" aria-live="polite"></div>
+    <div class="bb up" style="left:50%;bottom:16px;transform:translateX(-50%);position:absolute;--d:1.6s">Too long? Just call me Singfani!</div><div style="height:70px"></div></figure>
+  <div class="gut"></div>
+  <figure class="pn"><div class="prof"><img src="img/me_film.jpg" alt="Gulbaxor in a film-style portrait">
+    <div class="pc"><h4>Character profile</h4><h3>Gulbaxor Abdusalomova</h3><div class="al">alias: Singfani · 林欣芳</div>
+      <dl class="kv"><dt>Class</dt><dd>Designer · Storyteller · Builder · Teacher</dd><dt>Base</dt><dd>Tashkent, Uzbekistan</dd>
+      <dt>Guild</dt><dd>Academic Lyceum of the International Islamic Academy of Uzbekistan · exact sciences (2026–now)</dd>
+      <dt>Before</dt><dd>School No. 358, Tashkent · excellent grades (2026)</dd><dt>English</dt><dd>IELTS mock 7.0 · exam in January 2027</dd></dl>
+      <div class="nums"><div><b>4+</b><span>years of design</span></div><div><b>~10</b><span>students at Singfani</span></div><div><b>Top 20</b><span>NASA Space Apps Tashkent</span></div><div><b>5</b><span>games for kids</span></div></div>
+      <div class="skills"><span>Canva</span><span>UI design</span><span>Branding</span><span>Illustration</span><span>AI art direction</span><span>Video</span><span>Python</span><span>Web</span><span>Teaching</span></div>
+    </div></div></figure>
+  <div class="gut"></div>
+  <figure class="pn qlog"><h3>Quest log</h3><p style="margin:0;color:var(--soft)">Every quest she has taken on so far.</p><div class="tabs" id="atabs"></div><div class="ql" id="alist"></div></figure>
+</div>
+
+<!-- CH2 QUESTS -->
+<section class="chap" id="c2" data-ch="02 · Quests" style="--bg:url(img/bg_micro.jpg)"><div class="bgimg"></div>
+  <div class="cin"><small>Chapter 02</small><h2 data-split>Quests</h2><p>Hackathons, space data and a lot of late nights with the team.</p></div></section>
+<div class="strip">
+  <div class="row m1" style="--n:2">
+    <figure class="pn tilt-l" style="aspect-ratio:3/4"><img src="img/so_me2.jpg" alt="Gulbaxor at NASA Space Apps Tashkent"><div class="nar" style="left:10px;top:10px">November. NASA Space Apps Challenge, Tashkent.</div></figure>
+    <figure class="pn" style="aspect-ratio:3/4"><div class="lines" style="position:absolute;inset:0"></div><div class="sfx" style="left:8%;top:18%">LAUNCH!</div>
+      <div class="bb" style="left:10%;bottom:22%;--d:1.1s">Team Nexus Explorers Today, let's go!</div></figure>
+  </div>
+  <div class="gut"></div>
+  <figure class="pn tone" style="padding:22px 24px 34px"><div class="lap"><img src="img/so_site.jpg" alt="Silent Orbits website"></div><div class="base"></div>
+    <div class="stamp" style="right:16px;top:14px">Top 20<small>Tashkent finals</small></div>
+    <p style="font:italic 500 22px/1.3 var(--serif);margin:18px 0 12px">Silent Orbits: a 3D museum of NASA's orbiters that went quiet at the Moon and Mars.</p>
+    <div class="btns" style="margin:0"><button class="open" data-id="silent">Open the case ▸</button><a class="open" style="background:#fff" href="https://stich101.github.io/Silent-Orbits/" target="_blank" rel="noopener">Visit live site ↗</a></div></figure>
+  <div class="gut"></div>
+  <figure class="pn" style="aspect-ratio:16/9"><img src="img/so_team.jpg" alt="Team at NASA Space Apps"><div class="bb" style="right:16px;top:16px;--tx:80%">Design, research and the pitch: that was my part.</div></figure>
+  <div class="gut"></div>
+  <figure class="pn" style="aspect-ratio:3/2"><img src="img/uz_work.jpg" alt="Team Nexus at UzSpace Hackathon"><div class="nar" style="left:12px;top:12px">December. Same team, new quest: UzSpace Hackathon.</div>
+    <div class="bb" style="left:22%;bottom:16px;--d:1s">What if shepherds could see the best pasture from space?</div></figure>
+  <div class="gut"></div>
+  <div class="row m1" style="--n:2">
+    <figure class="pn" style="aspect-ratio:1"><img src="img/uz_atlas.jpg" alt="AgroPulse 3D atlas on laptop"><div class="sfx" style="right:6%;top:8%;--d:.6s">CLICK</div></figure>
+    <figure class="pn tilt-r tone txtp" style="display:grid;align-content:center"><h3>AgroPulse</h3><p>A 3D pasture atlas for Uzbekistan: 24 zones with NDVI, elevation and season data, a 360° field view and an AI assistant.</p><p><b>My part:</b> data visualisation and presentation.</p>
+      <div class="btns" style="margin:6px 0 0"><button class="open" data-id="agro">Open ▸</button><a class="open" style="background:#fff" href="https://marcinho11-dort.github.io/vibeskysite/" target="_blank" rel="noopener">Live ↗</a></div></figure>
+  </div>
+  <div class="gut"></div>
+  <figure class="pn" style="aspect-ratio:4/3"><img src="img/signa.jpg" alt="Presenting Signa AI" style="object-position:center 30%"><div class="stamp" style="left:14px;top:18px">District top 5<small>→ city stage</small></div>
+    <div class="bb" style="right:14px;bottom:20px;--tx:75%;--d:1.4s">Signa AI. Everyone deserves to be understood.</div></figure>
+  <div class="gut"></div>
+  <figure class="pn tone" style="padding:22px"><h3 style="font:italic 500 28px var(--serif);margin:0">Loot: certificates</h3><div class="certs" id="certs"></div></figure>
+</div>
+
+<!-- CH3 BUILDS -->
+<section class="chap" id="c3" data-ch="03 · Builds" style="--bg:url(img/bg_laptop.jpg)"><div class="bgimg"></div>
+  <div class="cin"><small>Chapter 03</small><h2 data-split>Builds<span class="hz">欣</span></h2><p>Apps, tools and games that started from a real problem.</p></div></section>
+<div class="strip">
+  <figure class="pn tone txtp" style="text-align:center"><div class="bb" style="position:relative;display:inline-block;left:auto;--d:.3s">When something bothers me, I build a fix for it.</div></figure>
+  <div class="gut" style="height:40px"></div>
+  <div class="prods" id="prods"></div>
+  <div class="gut"></div>
+  <figure class="pn tone txtp"><h3>Games for my students</h3><p>I teach English to kids aged 8 to 11. Plain worksheets bored them, so I made real games for the lessons.</p><div class="arc" id="arc" style="margin-top:14px"></div></figure>
+</div>
+
+<!-- CH4 SKETCHES -->
+<section class="chap" id="c4" data-ch="04 · Sketches & Spells" style="--bg:url(img/bg_sketch.jpg)"><div class="bgimg"></div>
+  <div class="cin"><small>Chapter 04</small><h2 data-split>Sketches</h2><p>From a pencil line to a finished brand, and a little AI magic.</p></div></section>
+<div class="strip">
+  <figure class="pn tone txtp"><div class="nar" style="position:relative;opacity:1;transform:none;display:inline-block;margin-bottom:16px">Every logo starts as a messy sketch.</div>
+    <div class="proc"><figure style="--r:-2deg"><img src="img/sf_sketch.jpg" alt="Sketch"><figcaption>1 · sketch</figcaption></figure><figure style="--r:1deg"><img src="img/sf_vector.jpg" alt="Vector"><figcaption>2 · vector</figcaption></figure><figure style="--r:-1deg"><img src="img/sf_icon.jpg" alt="Icon"><figcaption>3 · icon</figcaption></figure><figure style="--r:2deg"><img src="img/sf_word.jpg" alt="Wordmark"><figcaption>4 · wordmark</figcaption></figure><figure style="--r:-1deg"><img src="img/sf_final.jpg" alt="Final"><figcaption>5 · final ✦</figcaption></figure></div>
+    <div class="btns" style="margin-top:16px"><button class="open" data-id="singfani">Singfani Creations ▸</button></div></figure>
+  <div class="gut"></div>
+  <div class="row m1" style="--n:2">
+    <figure class="pn tilt-l" style="aspect-ratio:3/4"><img src="img/res_sketch.jpg" alt="Quiet Strength sketch"><div class="nar" style="left:10px;bottom:10px">Pencil first…</div></figure>
+    <figure class="pn tilt-r" style="aspect-ratio:3/4"><img src="img/res_final.jpg" alt="Quiet Strength final"><div class="nar" style="right:10px;bottom:10px;--d:.6s">…then light and colour.</div><div class="stamp" style="left:10px;top:12px;--d:1.1s">Taiwan<small>design competition</small></div></figure>
+  </div>
+  <div class="gut"></div>
+  <figure class="pn" style="aspect-ratio:16/9"><img src="img/bg_neural.jpg" alt="Golden neural network made of light"><div class="sfx" style="left:6%;top:12%">✦ AI ✦</div>
+    <div class="nar" style="left:14px;bottom:14px;--d:.9s">I write the prompts, pick, retouch and direct. The idea is always mine.</div></figure>
+  <div class="gut"></div>
+  <figure class="pn tone" style="padding:22px"><h3 style="font:italic 500 30px var(--serif);margin:0 0 12px">The gallery</h3><div class="filt" id="filt"></div><div class="mas" id="mas"></div></figure>
+</div>
+
+<!-- CH5 TEACHER -->
+<section class="chap" id="c5" data-ch="05 · The Teacher Arc" style="--bg:url(img/bg_class.jpg)"><div class="bgimg"></div>
+  <div class="cin"><small>Chapter 05</small><h2 data-split>Teacher Arc</h2><p>The best way to learn something is to teach it.</p></div></section>
+<div class="strip">
+  <figure class="pn" style="aspect-ratio:16/9"><img src="img/meraki.jpg" alt="Meraki 0.1 course"><div class="nar" style="left:12px;top:12px">Summer 2026. Singfani school, course "Meraki 0.1".</div>
+    <div class="bb" style="right:16px;bottom:18px;--tx:78%;--d:1s">My first class: around 10 students!</div></figure>
+  <div class="gut"></div>
+  <div class="row m1" style="--n:2">
+    <figure class="pn tone txtp"><h3>Course leader</h3><p>Nobel Coaching (USA). After the 90-hour Fundamentals Program, I taught Introduction to Web Design to other interns and welcomed new ones as an EduQuest facilitator.</p></figure>
+    <figure class="pn tone txtp"><h3>Support teacher</h3><p>At an educational centre (2026–now) I support English lessons for young learners and build games and materials for them.</p></figure>
+  </div>
+  <div class="gut"></div>
+  <figure class="pn tone" style="padding:22px"><h3 style="font:italic 500 30px var(--serif);margin:0 0 4px">My students' wall</h3><p style="margin:0 0 20px;color:var(--soft)">Real work from my Singfani students: collages, food ads, posters. On some drafts you can see my feedback notes.</p><div class="pol" id="pol"></div></figure>
+  <div class="gut"></div>
+  <figure class="pn"><video controls preload="none" poster="media/pencil.jpg" src="media/pencil.mp4"></video><div class="nar" style="left:12px;top:12px;pointer-events:none">"The Magic Pencil": a sample story I made with AI to show my students the process.</div></figure>
+</div>
+
+<!-- CH6 FILMS -->
+<section class="chap" id="c6" data-ch="06 · Lights, Camera" style="--bg:url(img/bg_film.jpg)"><div class="bgimg"></div>
+  <div class="cin"><small>Chapter 06</small><h2 data-split>Lights, Camera</h2><p>Short films, reels and a webtoon built from real memories.</p></div></section>
+<div class="dark"><div class="strip">
+  <figure class="pn"><video controls preload="none" poster="media/still.jpg" src="media/still.mp4"></video></figure>
+  <div class="txtp" style="padding:20px 4px"><h3>Still Becoming</h3><p>An animated short film about my own life: story, script and art direction by me. The voice-over is coming soon.</p></div>
+  <div class="gut" style="height:30px"></div>
+  <h3 style="font:italic 500 28px var(--serif);margin:0 0 6px">Reels</h3>
+  <div class="phones" id="reels"></div>
+  <div class="gut"></div>
+  <div class="row m1" style="--n:3">
+    <figure class="pn" style="aspect-ratio:9/16"><img src="img/gm_cover.jpg" alt="Golden Memories cover"></figure>
+    <figure class="pn" style="aspect-ratio:9/16"><img src="img/gm_p1.jpg" alt="Golden Memories episode 1"></figure>
+    <figure class="pn" style="aspect-ratio:9/16"><img src="img/gm_p2.jpg" alt="Golden Memories episode 2"></figure>
+  </div>
+  <div class="txtp" style="padding:20px 4px"><h3>Golden Memories</h3><p>A webtoon inside this webtoon: my original story based on my own real memories. Story, script, characters, panels and lettering by me.</p><button class="open" data-id="golden" style="color:var(--ink)">Read about it ▸</button></div>
+</div></div>
+
+<!-- CH7 LENS -->
+<section class="chap" id="c7" data-ch="07 · Through My Lens" style="--bg:url(img/bg_camera.jpg)"><div class="bgimg"></div>
+  <div class="cin"><small>Chapter 07</small><h2 data-split>Through My Lens<span class="hz">芳</span></h2><p>I write songs too. This one became the soundtrack of this story.</p></div></section>
+<div class="dark"><div class="strip">
+  <div class="tracks" id="tracks"></div>
+  <div class="gut"></div>
+  <div class="row m1" style="--n:3"><figure class="pn" style="aspect-ratio:16/10"><img src="img/tml1.jpg" alt="Golden meadow"></figure><figure class="pn" style="aspect-ratio:16/10"><img src="img/tml2.jpg" alt="Through the lens"></figure><figure class="pn" style="aspect-ratio:16/10"><img src="img/tml3.jpg" alt="Passing the camera on"></figure></div>
+  <div class="txtp" style="padding:20px 4px"><p>The music video is in production: a grey world turns golden when it is seen through an old film camera.</p></div>
+</div></div>
+
+<!-- EPILOGUE -->
+<section class="chap epi" id="c8" data-ch="Epilogue" style="--bg:url(img/bg_letter.jpg)"><div class="bgimg"></div>
+  <div class="cin"><small>Epilogue</small><div class="tbc">To be continued…</div>
+    <div class="note">Author's note: I'm 林欣芳, and I'm still becoming. If you have a project, a team or a quest for me, write to me. I'd love to hear from you.</div>
+    <div class="cl"><a class="btn g" href="https://t.me/Singfani_creative" target="_blank" rel="noopener">Telegram @Singfani_creative</a><a class="btn o" href="mailto:abdusalomovagulbahor0@gmail.com">Email</a><a class="btn o" href="https://www.linkedin.com/in/gulbahor-abdusalomova-a99569441/" target="_blank" rel="noopener">LinkedIn</a><button class="btn o like" id="like">♥ Like this story <span class="n" id="lk"></span></button></div></div></section>
+<footer>Singfani · Gulbaxor Abdusalomova · 2026. Story, design and every chapter by me.</footer>
+
+<button id="ost" aria-label="Play the soundtrack"><span class="dsk"></span><span><b>OST · Through My Lens</b><span id="ostt">tap to play</span></span></button>
+<audio id="aud" preload="none"></audio>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mb"><button id="mclose" aria-label="Close">✕</button><div id="mc"></div></div></div>
+
+<script>
+const ACH={International:[['Top 20','NASA International Space Apps Challenge, Tashkent','Silent Orbits · team Nexus Explorers Today · Nov 2026'],['90 h','Nobel Coaching (USA) Fundamentals Program','Course leader & EduQuest facilitator · Dec 2026'],['Team','Lumora × Samsung IT Case Hackathon','Built a solution with my team · Dec 2026'],['Taiwan','Taiwan International Student Design Competition','"Quiet Strength" · Certificate of Appreciation · 2026'],['BJC','Breakthrough Junior Challenge','Science video on vitiligo · 2026']],
+ Olympiads:[['1st','Informatics olympiad, 10th grade','District stage → city stage'],['2nd','IOAI (AI olympiad)','District stage'],['8th','EGOI (girls\' informatics olympiad)','City stage'],['Top 5','"Raqamli avlod qizlari"','Signa AI · district → city stage'],['1st','Huquq bilimdonlari, 9th grade','District stage'],['1st','"Do you know the environmental laws?"','District stage'],['1st','Zakovat','School final']],
+ Courses:[['Google','Introduction to Generative AI','Google Cloud · Coursera · Dec 2025'],['AI','Neural networks for video & images','VideoSmile · Mar 2025'],['Nobel','Web Design, Pitch & Presentation, Leadership','Nobel Fundamentals Program · 2026']]};
+
+const CERTS=[['c_nasa','NASA Space Apps'],['c_uzcosmos','Uzcosmos'],['c_nobel','Nobel Coaching'],['c_lumora','Lumora × Samsung'],['c_taiwan','Taiwan Design Competition'],['c_google','Google Cloud']];
+
+const W=[
+ {id:'signa',g:1,t:'Signa AI',s:'A smart app that translates sign language. "Everyone deserves to be understood."',img:'signa',tags:['App','Inclusion'],win:'District top 5',
+  d:'Signa AI is a sign language learning and translation app, starting with Uzbek Sign Language. With it we reached the district top 5 of the "Raqamli avlod qizlari" (Digital Generation Girls) competition and went on to the city stage.',meta:[['Competition','Raqamli avlod qizlari 2026'],['Status','In progress']],gal:[['signa','Presenting Signa AI']],one:1},
+ {id:'keepsake',g:1,t:'Keepsake',s:'A desktop study companion that looks and talks like your future self.',img:'futureme',tags:['Python','Product'],
+  d:'I built Keepsake for my own IELTS preparation. It lives on the desktop, runs focus rounds, warns, covers and finally locks distracting sites, reminds me to eat, drink water and stretch, and has an AI tutor for speaking and essays. Then I realised other students need it too, so I designed a website where anyone can create their own companion from their hobbies, with fourteen poses.',meta:[['Built with','Python, PySide6, AI APIs'],['Status','Working app · website in progress']],gal:[['futureme','Every companion is different'],['fm_gal','Fourteen poses']]},
+ {id:'silent',g:1,t:'Silent Orbits',s:'An interactive 3D museum of NASA\'s silent spacecraft at the Moon and Mars. NASA Space Apps Tashkent 2026, top 20.',img:'so_site',tags:['3D','Space','Web'],win:'Top 20',
+  d:'Silent Orbits is an interactive 3D museum of NASA\'s robotic orbiters that have gone quiet at the Moon and Mars. It pairs verified NASA spacecraft models with the scientific discoveries each orbiter made before it fell silent. We built it with team Nexus Explorers Today for the NASA International Space Apps Challenge and reached the top 20 in Tashkent.',meta:[['Team','Nexus Explorers Today'],['My role','Design, research and presentation'],['Result','Top 20 finalist, NASA Space Apps Challenge Tashkent 2026'],['Live','<a href="https://stich101.github.io/Silent-Orbits/" target="_blank" rel="noopener">stich101.github.io/Silent-Orbits</a>']],gal:[['so_site','The Moon\'s Quiet Fleet: the 3D Moon with its orbiters'],['so_team','Our team at the hackathon'],['so_me2','Day one, 14 November'],['so_me1','Space Apps Tashkent 2026'],['so_group','All finalists and organisers'],['c_nasa','NASA certificate']]},
+ {id:'agro',g:1,t:'AgroPulse · Pasture Atlas',s:'UzSpace Hackathon, team Nexus: a 3D pasture atlas for Uzbekistan.',img:'agro',tags:['Hackathon','Data'],
+  d:'A pasture atlas for Uzbekistan: 24 zones with NDVI, elevation and season data, a 3D atlas, a 360° field view and an AI assistant, in English, Uzbek and Russian.',meta:[['Event','UzSpace Hackathon, Dec 2026'],['Team','Nexus'],['My role','Data visualisation and presentation'],['Live','<a href="https://marcinho11-dort.github.io/vibeskysite/" target="_blank" rel="noopener">marcinho11-dort.github.io/vibeskysite</a>']],gal:[['agro','Pasture Atlas home'],['uz_atlas','The 3D atlas running at our table'],['uz_work','Team Nexus at work'],['uz_mentor','Talking it through with a mentor'],['uz_team','Our team'],['uz_me','Day two'],['uz_hall','Opening session']]},
+ {id:'sado',g:1,t:'Sado Studio',s:'An AI voice platform for the Uzbek language.',txt:'Sado',tags:['AI','Voice'],
+  d:'Text-to-speech, podcast-style dialogues, voice design and transcription, all in Uzbek.',meta:[['Status','In progress']],gal:[]},
+ {id:'singfani',c:'brand',t:'Singfani Creations',s:'Identity for my design school, from a pencil sketch to the final logo.',img:'sf_final',tags:['Brand identity'],
+  d:'A mark that is a painter\'s palette and the letter S at once. I sketched it on paper, rebuilt it as a clean vector, tested a soft 3D icon and finished with the wordmark. The name comes from my Chinese name, 林欣芳 (Lín Xīnfāng).',meta:[['Role','Concept, sketch, vector, final design']],gal:[['sf_sketch','1. Paper sketch'],['sf_vector','2. Vector'],['sf_icon','3. Icon'],['sf_word','4. Wordmark'],['sf_final','5. Final']]},
+ {id:'quiet',c:'illus',t:'Quiet Strength',s:'For the 2026 Taiwan International Student Design Competition.',img:'res_final',tags:['Illustration'],win:'Participant',
+  d:'A portrait about resilience: a calm girl lit from above while dark shapes press in from the sides. Pencil sketch first, then light and colour built digitally.',meta:[['Result','Certificate of Appreciation']],gal:[['res_sketch','Pencil sketch'],['res_proc','Digital process'],['res_final','Final'],['c_taiwan','Certificate']]},
+ {id:'patterns',c:'ai',t:'Patterns',s:'A portrait series that shows vitiligo as something beautiful.',img:'v_light',tags:['Series'],ai:1,
+  d:'Portraits and three exhibition-style posters (Made of Light, The Map of Us, Patterns of Being) about skin that looks different. I wrote the prompts, chose and retouched the results, and designed the posters.',meta:[['Role','Concept, art direction, poster design, retouching']],gal:[['v_light','Made of Light'],['v_map','The Map of Us'],['v_patterns','Patterns of Being'],['v_roof','Rooftop'],['v_ferry','Ferry'],['v_flowers','Illustrated portrait'],['v_sketch','Character sheet'],['v_swan','White Swan']]},
+ {id:'golden',c:'story',t:'Golden Memories',s:'An original webtoon based on my own real memories.',img:'gm_cover',tags:['Webtoon','EP01–02'],ai:1,
+  d:'A winter break, a new face in class, and a teacher we all thought was a student. Story, script, characters, panels and lettering by me; art AI-assisted, directed panel by panel.',meta:[['Role','Story, script, characters, panels, lettering']],gal:[['gm_cover','Cover'],['gm_p1','Episode 1'],['gm_p2','Episode 2']]},
+ {id:'whoosh',c:'brand',t:'Whoosh',s:'Landing page for a hair dryer.',img:'whoosh',tags:['UI'],d:'White space, one bold product shot, and a red accent that matches the dryer.',meta:[['Role','Layout, type, visual design']],gal:[['whoosh','Landing page']],one:1},
+ {id:'lens',c:'story',t:'Through My Lens',s:'Music video for my own song. In production.',img:'tml1',tags:['Music video'],ai:1,
+  d:'A grey world turns golden when it is seen through an old film camera. A girl grows through new skills and, at the end, hands the camera to a little girl.',meta:[['Role','Song, concept, script, art direction'],['Status','In production']],gal:[['tml1','Golden meadow'],['tml2','Through the lens'],['tml3','Passing the camera on']]},
+ {id:'mdr',c:'brand',t:'MDR Ultra Light',s:'Dark landing page for a camera drone.',img:'mdr',tags:['UI'],d:'A night-mode page where the product glows.',meta:[['Role','Layout, visual design']],gal:[['mdr','Hero'],['mdr2','Wide']]},
+ {id:'haunted',c:'ai',t:'The Haunted Girl',s:'Horror character design sheet.',img:'haunted',tags:['Character'],ai:1,d:'Front and back views, close-ups, height chart, palette and personality notes.',meta:[['Role','Concept, sheet layout']],gal:[['haunted','Sheet']],one:1},
+ {id:'mazali',c:'brand',t:'Mazali',s:'Social media stories for a restaurant.',img:'mazali',tags:['Social'],d:'Warm food photography, large prices and a strong local feel.',meta:[['Role','Story design, type']],gal:[['mazali','Story 1'],['mazali2','Story 2']]},
+ {id:'mill',c:'ai',t:'Water mill',s:'Isometric 3D diorama.',img:'diorama',tags:['3D'],ai:1,d:'A tiny autumn world on a floating block. I directed the composition, palette and details.',meta:[['Tools','AI image generation, art direction']],gal:[['diorama','Diorama']],one:1},
+ {id:'becoming',c:'story',t:'Still Becoming',s:'Animated short film about my life.',img:'sb1',tags:['Short film'],ai:1,d:'Watch it in the Films section below.',meta:[['Role','Story, script, voice-over text, art direction']],gal:[['sb1','Dreaming'],['sb2','Finding my world'],['sb3','Still becoming']]},
+ {id:'bjc',c:'story',t:'Vitiligo: When Your Skin Loses Its Color',s:'Science video for the Breakthrough Junior Challenge 2026.',txt:'BJC',tags:['Science video'],d:'An explainer about vitiligo. I did the research, script, editing and design myself. It was not selected, but I learned a lot from it.',meta:[['Watch','<a href="https://youtu.be/MVXebYvPBiA">youtu.be/MVXebYvPBiA</a>']],gal:[]}
+];
+
+const G=[['Grammar Run 3D','Run and pick the right grammar','https://claude.ai/artifact/1Q1qigQmQtb79cEt6VLDtn','#8E6BFF','3D'],['Tug of War 3D','Two teams answer to pull the rope','https://claude.ai/artifact/5Pf7s7W61Tu4RrnjyDL8Uh','#FF9A72','3D'],['Where is it?','Prepositions game','https://claude.ai/artifact/55pcDyKkyG7msNP4K9YYdh','#4FB98A','Play'],['English Arcade','Mini games for vocabulary','https://claude.ai/artifact/M9mKBijmUpmW9vqwZ2qBEm','#FFC85A','Arcade'],['Quiz Show','Present Simple vs Continuous','https://claude.ai/artifact/SBVePKJcnjz4PAc5aoAW1H','#5BA8FF','Quiz']];
+
+const P=[['st_bmw_fb','Draft with my feedback',1],['st_bmw','Improved version'],['st_gold','Golden hour frame'],['st_hanfu','Layered frame'],['st_fastfood','Fast food ad'],['st_pedri','Sports poster'],['st_oqtepa','Lavash promo'],['st_young','"Forever young"'],['st_hotdog','Hot dog ad'],['st_spring','"Spring"'],['st_canva1','Lesson: shadows in Canva'],['st_canva2','Lesson: Magic tools']];
+
+const R=[['soroq','Interrogation Room','Reel for a learning centre'],['charos','Stories · Episode 1','Reel series'],['xat','A letter from parents','Emotional reel'],['newyear','New Year reel','Holiday promo'],['xorazmiy','Al-Khwarizmi speaks','3D character test']];
+
+const T=[['song1','Through My Lens','Version 1 · cinematic anthem'],['song2','Through My Lens','Version 2 · warm dreamy indie-pop']];
+
+const $=id=>document.getElementById(id);
+const im=(k,a)=>`<img src="img/${k}.jpg" alt="${(a||'').replace(/"/g,'&quot;')}" loading="lazy">`;
+
+// ---- loader
+(function(){const L=$('loader');requestAnimationFrame(()=>L.classList.add('go'));
+ const srcs=['bg_sky','me_manhwa','bg_polaroid','me_photo','me_film'].map(k=>`img/${k}.jpg`);let done=0,shown=0;const t0=Date.now();
+ srcs.forEach(s=>{const i=new Image();i.onload=i.onerror=()=>done++;i.src=s});
+ const tick=()=>{const real=done/srcs.length,time=Math.min(1,(Date.now()-t0)/2600);const p=Math.min(real,time);shown+=(p-shown)*.2;const pc=Math.round(shown*100);
+  $('lfill').style.width=pc+'%';$('lpen').style.left=pc+'%';$('lmeta').textContent=(pc<100?'Developing film · ':'Ready · ')+pc+'%';
+  if(pc>=99){$('lmeta').textContent='Ready · 100%';$('begin').classList.add('show');$('begin').focus({preventScroll:true});return}requestAnimationFrame(tick)};tick();
+ setTimeout(()=>{const b=$('begin');b&&b.classList.add('show')},7000);
+ $('begin').onclick=()=>{L.classList.add('out');document.body.classList.remove('lock');setTimeout(()=>L.remove(),1200)};})();
+
+// ---- split chapter titles
+document.querySelectorAll('[data-split]').forEach(h=>{const hz=h.querySelector('.hz');const t=[...h.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('');
+ h.innerHTML=[...t].map((c,i)=>c===' '?' ':`<span class="l" style="transition-delay:${i*45}ms">${c}</span>`).join('')+(hz?hz.outerHTML:'')});
+
+// ---- menu
+const CH=[...document.querySelectorAll('.cover,.chap')];
+$('mlist').innerHTML=CH.map(s=>{const bg=s.style.getPropertyValue('--bg');return`<li><a href="#${s.id}"><img src="${bg.slice(4,-1)}" alt=""><span><small>${s.id==='c0'?'Cover':s.id==='c8'?'Epilogue':'Chapter 0'+s.id.slice(1)}</small><b>${s.dataset.ch.replace(/^\d+ · /,'')}</b></span></a></li>`}).join('');
+const menu=(o)=>{$('menu').classList.toggle('open',o);$('menuBtn').setAttribute('aria-expanded',o)};
+$('menuBtn').onclick=()=>menu(true);$('menuX').onclick=()=>menu(false);$('mlist').onclick=e=>{if(e.target.closest('a'))menu(false)};
+document.querySelectorAll('[data-menu]').forEach(b=>b.onclick=()=>menu(true));
+
+// ---- scroll fx
+const bgs=CH.map(s=>s.querySelector('.bgimg'));
+function onScroll(){const h=document.documentElement;$('prog').style.width=(scrollY/(h.scrollHeight-innerHeight)*100)+'%';let cur=CH[0];
+ CH.forEach((s,i)=>{const r=s.getBoundingClientRect();if(r.top<innerHeight*.5)cur=s;if(r.bottom>0&&r.top<innerHeight){const f=(r.top/innerHeight);bgs[i].style.transform=`translateY(${f*-12}%) scale(${1.05+Math.abs(f)*.05})`}});
+ $('chl').textContent=cur.dataset.ch}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.18});
+document.querySelectorAll('.pn,.chap').forEach(el=>io.observe(el));
+
+// ---- hanzi
+const HZ=[['林','Lín','forest','roots'],['欣','Xīn','joy & growth','growth'],['芳','Fāng','fragrance of flowers','bloom']];
+$('hz').innerHTML=HZ.map(h=>`<button class="flip" aria-label="${h[0]}: ${h[2]}"><div class="f">${h[0]}<em>tap me</em></div><div class="b"><i>${h[1]}</i><span>${h[2]}</span><u>${h[3]}</u></div></button>`).join('');
+$('hz').onclick=e=>{const b=e.target.closest('.flip');if(b)b.classList.toggle('on')};
+// ---- morph
+(function(){const M=$('morph'),A='Lín Xīnfāng',B='Singfani';let st=0;const set=s=>M.innerHTML=[...s].map(c=>`<span>${c===' '?'&nbsp;':c}</span>`).join('');set(A);
+ const go=()=>{const sp=[...M.children];sp.forEach((x,i)=>setTimeout(()=>x.classList.add('x'),i*40));setTimeout(()=>{st^=1;set(st?B:A);[...M.children].forEach((x,i)=>{x.classList.add('x');setTimeout(()=>x.classList.remove('x'),30+i*60)})},sp.length*40+300)};
+ new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){setTimeout(go,900);o.disconnect()}},{threshold:.6}).observe(M);M.parentElement.onclick=go;M.parentElement.style.cursor='pointer'})();
+
+// ---- quest log
+let at=Object.keys(ACH)[0];
+function renderA(){$('atabs').innerHTML=Object.keys(ACH).map(k=>`<button aria-pressed="${k===at}" data-k="${k}">${k}</button>`).join('');$('alist').innerHTML=ACH[at].map(a=>`<div><i>✓</i><em>${a[0]}</em><span><b>${a[1]}</b><span>${a[2]}</span></span></div>`).join('')}
+$('atabs').onclick=e=>{const b=e.target.closest('[data-k]');if(b){at=b.dataset.k;renderA()}};renderA();
+$('certs').innerHTML=CERTS.map(c=>`<button data-img="${c[0]}" data-t="${c[1]}">${im(c[0],c[1])}<span>${c[1]}</span></button>`).join('');
+$('certs').onclick=e=>{const b=e.target.closest('[data-img]');if(b)openRaw('Loot',b.dataset.t,`<div class="mg one" style="padding-top:20px">${im(b.dataset.img)}</div>`)};
+
+// ---- works
+W.push({id:'carrots',g:1,t:'Carrots',s:'An interactive website from my Nobel Coaching web design internship.',txt:'🥕',tags:['Web design','Interactive'],
+ d:'My website from the Introduction to Web Design course at the Nobel Coaching internship. It came out as the most interactive site in our group.',meta:[['Made at','Nobel Coaching internship, 2026'],['Live','<a href="https://sites.google.com/view/happines-in-the-crunchie-carot/%D0%B3%D0%BB%D0%B0%D0%B2%D0%BD%D0%B0%D1%8F-%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B0" target="_blank" rel="noopener">Open the site ↗</a>']],gal:[]});
+W.push({id:'ikat',c:'ai',t:'Ikat, today',s:'A personal AI series: Uzbek ikat worn in modern, everyday places.',img:'ik_registan',tags:['Series','Fashion'],ai:1,
+ d:'A personal series I made just for myself: a modern ikat jacket walking through Khiva, sitting at the Registan, waiting in the Tashkent metro and shopping at Chorsu bazaar. I directed the look, the light and the locations.',meta:[['Made with','Google Flow, art direction by me']],gal:[['ik_khiva','Khiva walls'],['ik_registan','Registan steps'],['ik_metro','Tashkent metro'],['ik_chorsu','Chorsu bazaar'],['ik_detail','Fabric detail']]});
+const chips=w=>`${w.win?`<span class="w">${w.win}</span>`:''}${w.tags.map(t=>`<span>${t}</span>`).join('')}${w.ai?'<span class="a">AI-assisted</span>':''}`;
+const PR=['signa','keepsake','sado','carrots'];
+$('prods').innerHTML=PR.map(id=>{const w=W.find(x=>x.id===id);return`<button class="pr" data-id="${id}"><div class="im">${w.img?im(w.img,w.t).replace("<img ","<img style=\"object-position:center 30%\" "):w.txt}</div><div class="bd"><h4>${w.t}</h4><p>${w.s}</p><div class="chips">${chips(w)}</div></div></button>`}).join('');
+$('arc').innerHTML=G.map(g=>`<a class="gm" href="${g[2]}" target="_blank" rel="noopener" style="background:${g[3]}"><em>${g[4]}</em><b>${g[0]}</b><span>${g[1]}</span></a>`).join('');
+const CATS=[['all','All'],['brand','Brand & UI'],['illus','Illustration'],['ai','AI art'],['story','Stories']];let cat='all';
+function renderM(){$('filt').innerHTML=CATS.map(c=>`<button aria-pressed="${c[0]===cat}" data-c="${c[0]}">${c[1]}</button>`).join('');
+ $('mas').innerHTML=W.filter(w=>w.c&&(cat==='all'||w.c===cat)).map((w,i)=>`<button class="tile" data-id="${w.id}" style="animation-delay:${i*40}ms">${w.img?im(w.img,w.t):`<div style="aspect-ratio:4/3;display:grid;place-items:center;font:italic 600 46px var(--serif);background:var(--paper2)">${w.txt}</div>`}<div class="bd"><h4>${w.t}</h4><p>${w.s}</p><div class="chips">${chips(w)}</div></div></button>`).join('')}
+$('filt').onclick=e=>{const b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;renderM()}};renderM();
+
+// ---- modal
+let lastF=null;
+function openRaw(k,t,html){lastF=document.activeElement;$('mc').innerHTML=`<div class="mh"><small>${k}</small><h3 id="mt">${t}</h3></div>${html}`;$('modal').classList.add('open');document.body.classList.add('lock');$('mclose').focus()}
+function openW(id){const w=W.find(x=>x.id===id);if(!w)return;openRaw('Extra page',w.t,`<div class="mx"><div class="chips" style="margin-bottom:12px">${chips(w)}</div><p>${w.d}</p><dl>${w.meta.map(m=>`<dt>${m[0]}</dt><dd>${m[1]}</dd>`).join('')}</dl></div>${w.gal.length?`<div class="mg ${w.one?'one':''}">${w.gal.map(g=>`<figure>${im(g[0],g[1])}<figcaption>${g[1]}</figcaption></figure>`).join('')}</div>`:''}`)}
+const closeM=()=>{$('modal').classList.remove('open');document.body.classList.remove('lock');lastF&&lastF.focus()};
+$('mclose').onclick=closeM;$('modal').onclick=e=>{if(e.target.id==='modal')closeM()};
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();menu(false)}});
+document.addEventListener('click',e=>{const c=e.target.closest('[data-id]');if(c)openW(c.dataset.id)});
+
+// ---- before/after, students, reels
+$('pol').innerHTML=P.filter(p=>p[0]!=='st_bmw').map(p=>p[0]==='st_bmw_fb'?[p[0],'BMW poster · my feedback notes']:p).map(p=>`<figure>${im(p[0],p[1])}<figcaption>${p[1]}</figcaption></figure>`).join('');
+$('reels').innerHTML=R.map(r=>`<div class="ph"><div class="sc"><video controls preload="none" playsinline poster="media/${r[0]}.jpg" src="media/${r[0]}.mp4"></video></div><b>${r[1]}</b><span>${r[2]}</span></div>`).join('');
+document.addEventListener('play',e=>{document.querySelectorAll('video,audio').forEach(v=>{if(v!==e.target)v.pause()})},true);
+
+// ---- music
+const A=$('aud');let ti=-1;
+$('tracks').innerHTML=T.map((t,i)=>`<button class="tr" data-s="${i}"><span class="pb">▶</span><span><b>${t[1]}</b><span>${t[2]}</span></span><span class="eq"><i></i><i></i><i></i><i></i></span><span class="bar"><i></i></span></button>`).join('');
+function play(i){if(i===ti&&!A.paused){A.pause();return}if(i!==ti){ti=i;A.src=`media/${T[i][0]}.mp3`}A.play()}
+$('tracks').onclick=e=>{const b=e.target.closest('[data-s]');if(b)play(+b.dataset.s)};
+$('ost').onclick=()=>play(ti<0?0:ti);
+function sync(){const p=!A.paused;[...$('tracks').children].forEach((b,i)=>{b.classList.toggle('on',i===ti);b.classList.toggle('play',i===ti&&p);b.querySelector('.pb').textContent=i===ti&&p?'❚❚':'▶'});$('ost').classList.toggle('play',p);$('ostt').textContent=ti<0?'tap to play':(p?'playing · ':'paused · ')+T[ti][2].split(' · ')[0]}
+['play','pause','ended'].forEach(ev=>A.addEventListener(ev,sync));
+A.addEventListener('ended',()=>play((ti+1)%T.length));
+A.addEventListener('timeupdate',()=>{const b=$('tracks').children[ti];if(b&&A.duration)b.querySelector('.bar i').style.width=(A.currentTime/A.duration*100)+'%'});
+
+// ---- like
+let likes=0;$('like').onclick=e=>{likes++;$('lk').textContent='· '+likes;for(let k=0;k<6;k++){const h=document.createElement('span');h.className='heart';h.textContent=['♥','✦','🌸'][k%3];h.style.left=(e.clientX-10)+'px';h.style.top=(e.clientY-10)+'px';h.style.setProperty('--x',(Math.random()*120-60)+'px');h.style.color='#F2D9A6';document.body.appendChild(h);setTimeout(()=>h.remove(),1300)}};
+</script>
+</body>
+</html>
